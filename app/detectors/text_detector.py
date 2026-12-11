@@ -34,6 +34,7 @@ DEFAULT_MODEL_PATH = (
 # SMISHSENTINEL_MODEL_PATH to a local model directory. The hosted ID takes
 # precedence when both are supplied.
 MODEL_ID = os.getenv("SMISHSENTINEL_MODEL_ID", "").strip()
+HF_TOKEN = os.getenv("HF_TOKEN", "").strip() or None
 MODEL_PATH = Path(
     os.getenv("SMISHSENTINEL_MODEL_PATH", str(DEFAULT_MODEL_PATH))
 ).expanduser()
@@ -93,11 +94,13 @@ def _load_model() -> tuple[Any, Any]:
     )
 
     _tokenizer = AutoTokenizer.from_pretrained(
-        model_source
+        model_source,
+        token=HF_TOKEN,
     )
 
     _model = AutoModelForSequenceClassification.from_pretrained(
-        model_source
+        model_source,
+        token=HF_TOKEN,
     )
 
     _model.to(DEVICE)
