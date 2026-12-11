@@ -159,14 +159,18 @@ The 475 MB trained model is intentionally hosted separately from the GitHub sour
 Windows PowerShell:
 
 ```powershell
-$env:SMISHSENTINEL_MODEL_ID = "YOUR_HF_USERNAME/SmishSentinel-RoBERTa-V2"
+$env:SMISHSENTINEL_MODEL_ID = "POTHAMMMM/SmishSentinel-RoBERTa-V2"
 ```
+
+The model repository is currently private. Configure `HF_TOKEN` as a secure environment secret using a **fine-grained read-only token** scoped to this model repository. Do not use the upload/write token for application runtime access. See [MODEL_HOSTING.md](MODEL_HOSTING.md) for details.
 
 Linux/macOS:
 
 ```bash
-export SMISHSENTINEL_MODEL_ID="YOUR_HF_USERNAME/SmishSentinel-RoBERTa-V2"
+export SMISHSENTINEL_MODEL_ID="POTHAMMMM/SmishSentinel-RoBERTa-V2"
 ```
+
+The model repository is currently private. Configure `HF_TOKEN` as a secure environment secret using a **fine-grained read-only token** scoped to this model repository. Do not use the upload/write token for application runtime access. See [MODEL_HOSTING.md](MODEL_HOSTING.md) for details.
 
 **Local model directory:** place the model files in `models/final_roberta_v2`, or set `SMISHSENTINEL_MODEL_PATH` to another local directory.
 
