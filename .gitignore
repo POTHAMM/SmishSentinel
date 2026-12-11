@@ -1,0 +1,60 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials/
+secrets/
+
+# Local editor / operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Raw datasets and model checkpoints
+/datasets/
+/models/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.joblib
+*.pkl
+
+# Keep only the reviewed, public aggregate artifacts in results/
+/results/*
+!/results/metrics/
+!/results/figures/
+/results/metrics/*
+!/results/metrics/final_test_roberta_v2_evaluation.json
+!/results/metrics/research_model_comparison.csv
+!/results/metrics/research_roberta_v2_error_categories.csv
+!/results/metrics/research_roberta_v2_error_summary.json
+/results/figures/*
+!/results/figures/model_comparison_metrics.png
+!/results/figures/roberta_v2_final_test_pr_curve.png
+!/results/figures/roberta_v2_final_test_roc_curve.png
+!/results/figures/roberta_v2_probability_distribution.png
+
+# Logs, temporary files, and archives
+*.log
+*.tmp
+*.bak
+*.old
+*.zip

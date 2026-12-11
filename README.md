@@ -1,0 +1,208 @@
+# SmishSentinel
+
+**An Explainable Multi-Layer AI Framework for Context-Aware Smishing Detection**
+
+SmishSentinel is a cybersecurity research prototype for analyzing suspicious SMS messages using a transformer-based text classifier and supporting contextual security signals. It is designed to assess both link-based smishing and social-engineering messages that may contain no URL.
+
+> **Research-use notice:** SmishSentinel is an experimental prototype, not a certified security product. Reported metrics describe the project's constructed evaluation distributions and should not be interpreted as expected real-world detection rates.
+
+## What it does
+
+- **Security-aware text normalization** for defanged URLs, zero-width characters, and leetspeak-style obfuscation.
+- **RoBERTa V2 text classification** as the primary binary message classifier.
+- **Social-engineering analysis** for contextual patterns such as urgency, impersonation, and requests for action.
+- **Heuristic URL analysis** for suspicious structural characteristics.
+- **Weighted risk fusion** to produce `SAFE`, `SUSPICIOUS`, or `SMISHING` assessments.
+- **Streamlit interface** for message analysis, contextual indicators, technical evidence, and recommendations.
+
+The text classifier is the primary binary classifier. Auxiliary detectors provide supporting signals. The fused three-way verdict has not been independently benchmarked.
+
+## Detection pipeline
+
+```text
+SMS message
+    |
+    v
+Security-aware normalization
+    |
+    +----> RoBERTa text classification
+    +----> Social-engineering analysis
+    +----> URL structural analysis
+    +----> Obfuscation indicators
+                 |
+                 v
+             Risk fusion
+                 |
+                 v
+      SAFE / SUSPICIOUS / SMISHING
+                 |
+                 v
+       Evidence and recommendation
+```
+
+## Evaluation snapshot
+
+### Held-out evaluation
+
+| Metric | RoBERTa V2 |
+|---|---:|
+| Test messages | 4,455 |
+| Accuracy | 99.4164% |
+| Precision | 99.8413% |
+| Recall | 99.4729% |
+| F1-score | 99.6567% |
+| Specificity | 99.0923% |
+| ROC-AUC | 0.999383 |
+| Average precision | 0.999899 |
+| TN / FP / FN / TP | 655 / 6 / 20 / 3,774 |
+
+The held-out test set contains 661 legitimate and 3,794 smishing messages. It is a constructed benchmark distribution, not a representative sample of live mobile traffic.
+
+### Challenge evaluations
+
+| Evaluation | Size | RoBERTa V2 result |
+|---|---:|---:|
+| Targeted challenge | 45 messages | 93.33% accuracy (42/45) |
+| Contrastive-intent challenge | 30 messages, 15 matched pairs | 96.67% accuracy (29/30); 14/15 pairs classified consistently |
+
+Counterexample augmentation improved V1-to-V2 results on both challenge sets. A subsequent V3 augmentation iteration was evaluated and rejected after held-out performance degraded relative to V2.
+
+### Dataset and split summary
+
+The combined canonical corpus contained 29,812 messages: 4,516 legitimate and 25,296 smishing. The final template-aware split contained 20,898 training, 4,459 validation, and 4,455 test messages. The project audit reported zero exact-message and zero template overlap across these partitions. Raw datasets and message-level records are not included in this repository.
+
+## RoBERTa V2 configuration
+
+| Parameter | Value |
+|---|---:|
+| Checkpoint / tokenizer | `roberta-base` |
+| Maximum sequence length | 128 |
+| Learning rate | `2e-5` |
+| Training batch size | 8 |
+| Evaluation batch size | 16 |
+| Epochs | 2 |
+| Weight decay | 0.01 |
+| Random seed | 42 |
+
+The optimizer, explicit loss implementation, class-weighting configuration, and a separate numeric binary threshold were not verified in the reviewed project artifacts. They are intentionally not specified here.
+
+## Baselines and comparison caveat
+
+RoBERTa V2, DistilBERT, and TF-IDF + Linear SVM were evaluated on the same 4,455-message held-out set. The available evidence does **not** establish that the baselines were trained on the same augmented training data as V2. Their comparison should therefore be read as indicative on a common test set, not as a fully controlled training-data-parity experiment.
+
+## Limitations
+
+- Held-out predictions informed development and augmentation decisions, so final held-out estimates may be optimistic.
+- The challenge sets are small and should be interpreted with that limitation in mind.
+- Challenge-set authorship and detailed provenance are not fully documented in the available project record.
+- The fused three-way verdict and individual contributions of normalization, social-engineering analysis, URL analysis, and fusion were not evaluated in a formal component-level ablation.
+- URL analysis is heuristic and was not independently benchmarked as a standalone URL classifier.
+- Generated explanations were not evaluated in a human study.
+- The evaluated text-classification benchmark is English-language; multilingual performance is not established.
+- The Conversation Analyzer scores messages independently. It does not perform sequence-level machine learning over an entire conversation.
+
+## Repository structure
+
+```text
+SmishSentinel/
+├── app/
+│   ├── analyzer.py
+│   ├── detectors/
+│   ├── explanation/
+│   ├── fusion/
+│   └── preprocessing/
+├── experiments/              # scripts; datasets are not bundled
+├── tests/
+├── results/
+│   ├── figures/               # selected aggregate evaluation plots
+│   └── metrics/               # aggregate metrics only
+├── streamlit_app.py
+├── requirements.txt
+├── requirements-experiments.txt
+├── MODEL_HOSTING.md
+├── .gitignore
+└── README.md
+```
+
+The public release excludes raw message datasets, row-level prediction/error exports, local training checkpoints, model weights, and virtual environments. Only selected aggregate metrics and plots are included.
+
+## Installation and running
+
+Python 3.11 is the recommended runtime.
+
+### 1. Create an environment
+
+Windows PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Linux/macOS:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 2. Configure the trained model
+
+The 475 MB trained model is intentionally hosted separately from the GitHub source repository. Follow [MODEL_HOSTING.md](MODEL_HOSTING.md), then configure one of these options.
+
+**Hosted Hugging Face model repository** (recommended):
+
+Windows PowerShell:
+
+```powershell
+$env:SMISHSENTINEL_MODEL_ID = "YOUR_HF_USERNAME/SmishSentinel-RoBERTa-V2"
+```
+
+Linux/macOS:
+
+```bash
+export SMISHSENTINEL_MODEL_ID="YOUR_HF_USERNAME/SmishSentinel-RoBERTa-V2"
+```
+
+**Local model directory:** place the model files in `models/final_roberta_v2`, or set `SMISHSENTINEL_MODEL_PATH` to another local directory.
+
+### 3. Launch the application
+
+```bash
+streamlit run streamlit_app.py
+```
+
+The first hosted-model run downloads the model files from the configured model repository. A private model repository requires Hugging Face authentication. Never commit access tokens or credentials.
+
+## Experiments and tests
+
+Install the optional experiment dependencies:
+
+```bash
+pip install -r requirements-experiments.txt
+```
+
+The experiment scripts are included for code transparency. Their original datasets and generated message-level outputs are not included. Re-running them requires separately obtaining the source datasets and arranging them in the paths expected by each script. Review dataset licenses and privacy requirements before use.
+
+Run the unit tests with:
+
+```bash
+pytest
+```
+
+Tests that exercise the trained text classifier require the model to be configured and available. The current source bundle has been syntax-checked; a clean-environment end-to-end installation and model inference test remains a release verification step.
+
+## Model and data handling
+
+- Model weights are not stored in this Git repository. See [MODEL_HOSTING.md](MODEL_HOSTING.md).
+- Raw datasets and message-level predictions are excluded.
+- Do not submit real personal, financial, authentication, or other sensitive SMS content to an experimental deployment.
+- Treat model outputs as decision support, not definitive proof that a message is safe or malicious.
+
+## License
+
+No open-source license has been selected for this release. Add a license only after all project contributors agree on the terms. Public visibility on GitHub does not itself grant permission to reuse the code.

@@ -1,0 +1,6 @@
+# Optional dependencies for experiment, training, and analysis scripts
+-r requirements.txt
+scikit-learn>=1.4
+datasets>=2.19
+joblib>=1.3
+accelerate>=0.34

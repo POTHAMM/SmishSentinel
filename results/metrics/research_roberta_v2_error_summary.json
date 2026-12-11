@@ -1,0 +1,33 @@
+{
+  "model": "RoBERTa V2",
+  "test_samples": 4455,
+  "errors": 26,
+  "false_positives": 6,
+  "false_negatives": 20,
+  "categories": [
+    {
+      "error_category": "short_or_conversational",
+      "count": 11
+    },
+    {
+      "error_category": "other",
+      "count": 9
+    },
+    {
+      "error_category": "zero_link_social_engineering",
+      "count": 2
+    },
+    {
+      "error_category": "delivery_related",
+      "count": 2
+    },
+    {
+      "error_category": "financial_or_account",
+      "count": 1
+    },
+    {
+      "error_category": "reward_or_promotional",
+      "count": 1
+    }
+  ]
+}

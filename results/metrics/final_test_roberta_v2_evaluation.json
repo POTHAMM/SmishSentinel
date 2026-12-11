@@ -1,0 +1,29 @@
+{
+  "model": "RoBERTa V2",
+  "test_samples": 4455,
+  "legitimate_samples": 661,
+  "smishing_samples": 3794,
+  "metrics": {
+    "accuracy": 0.9941638608305275,
+    "precision": 0.9984126984126984,
+    "recall": 0.9947285187137586,
+    "f1": 0.9965672035912332,
+    "specificity": 0.9909228441754917,
+    "tn": 655,
+    "fp": 6,
+    "fn": 20,
+    "tp": 3774
+  },
+  "accuracy": 0.9941638608305275,
+  "precision": 0.9984126984126984,
+  "recall": 0.9947285187137586,
+  "f1": 0.9965672035912332,
+  "specificity": 0.9909228441754917,
+  "tn": 655,
+  "fp": 6,
+  "fn": 20,
+  "tp": 3774,
+  "roc_auc": 0.999383,
+  "average_precision": 0.999899,
+  "evaluation_note": "Results are specific to the constructed held-out evaluation distribution and are not expected real-world detection rates."
+}

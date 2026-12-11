@@ -1,0 +1,9 @@
+# Core Streamlit application dependencies
+# Streamlit and Matplotlib versions match the supplied project environment.
+streamlit==1.63.0
+numpy>=1.26
+pandas>=2.2
+matplotlib==3.11.1
+torch>=2.2
+transformers>=4.45
+safetensors>=0.4
