@@ -207,6 +207,10 @@ Tests that exercise the trained text classifier require the model to be configur
 - Do not submit real personal, financial, authentication, or other sensitive SMS content to an experimental deployment.
 - Treat model outputs as decision support, not definitive proof that a message is safe or malicious.
 
+## Made By
+Vineet Shinde (@SilentS13)
+Prathamkumar Solanki (@POTHAMM)
+
 ## License
 
 No open-source license has been selected for this release. Add a license only after all project contributors agree on the terms. Public visibility on GitHub does not itself grant permission to reuse the code.
