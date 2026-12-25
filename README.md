@@ -17,6 +17,34 @@ SmishSentinel is a cybersecurity research prototype for analyzing suspicious SMS
 
 The text classifier is the primary binary classifier. Auxiliary detectors provide supporting signals. The fused three-way verdict has not been independently benchmarked.
 
+## Application Screenshots
+
+The following captures show the Streamlit interface and representative research views from the project.
+
+### Overview
+
+The overview presents the validated RoBERTa V2 held-out metrics and summarizes the multi-layer detection workflow.
+
+![SmishSentinel overview dashboard](screenshots/overview.webp)
+
+### Live SMS analysis
+
+This demonstration uses a synthetic bank-verification message. It shows the fused verdict alongside the contributing RoBERTa, social-engineering, URL, and obfuscation signals.
+
+![SmishSentinel live SMS analysis](screenshots/message-analysis.webp)
+
+### Held-out confusion matrix
+
+The research dashboard displays the normalized confusion matrix and raw test-set counts for the 4,455-message constructed held-out evaluation.
+
+![RoBERTa V2 held-out confusion matrix](screenshots/held-out-confusion-matrix.webp)
+
+### Model diagnostics
+
+The diagnostics view shows the held-out ROC curve, precision-recall curve, and prediction probability distribution.
+
+![RoBERTa V2 model diagnostics](screenshots/model-diagnostics.webp)
+
 ## Detection architecture
 
 The pipeline preserves the original message while normalizing text for analysis. The primary RoBERTa score is combined with contextual, URL, and obfuscation signals by a transparent weighted fusion layer. The explanation module reports the evidence and recommendations after the verdict has been calculated.
