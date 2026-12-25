@@ -251,8 +251,8 @@ Tests that exercise the trained text classifier require the model to be configur
 - Treat model outputs as decision support, not definitive proof that a message is safe or malicious.
 
 ## Made By
+Prathamkumar Kalidas Solanki (@POTHAMM)
 Vineet Shinde (@SilentS13)
-Prathamkumar Solanki (@POTHAMM)
 
 ## License
 
