@@ -17,28 +17,49 @@ SmishSentinel is a cybersecurity research prototype for analyzing suspicious SMS
 
 The text classifier is the primary binary classifier. Auxiliary detectors provide supporting signals. The fused three-way verdict has not been independently benchmarked.
 
-## Detection pipeline
+## Detection architecture
 
-```text
-SMS message
-    |
-    v
-Security-aware normalization
-    |
-    +----> RoBERTa text classification
-    +----> Social-engineering analysis
-    +----> URL structural analysis
-    +----> Obfuscation indicators
-                 |
-                 v
-             Risk fusion
-                 |
-                 v
-      SAFE / SUSPICIOUS / SMISHING
-                 |
-                 v
-       Evidence and recommendation
+The pipeline preserves the original message while normalizing text for analysis. The primary RoBERTa score is combined with contextual, URL, and obfuscation signals by a transparent weighted fusion layer. The explanation module reports the evidence and recommendations after the verdict has been calculated.
+
+```mermaid
+flowchart TD
+    A["SMS message"] --> B["Security-aware normalization"]
+    B --> C["RoBERTa V2 text classifier"]
+    B --> D["Social-engineering detector"]
+    B --> E["URL extraction and structural analysis"]
+    B --> F["Obfuscation indicators"]
+    C --> G["Weighted risk fusion"]
+    D --> G
+    E --> G
+    F --> G
+    G --> H{"Final risk score"}
+    H --> I["SAFE"]
+    H --> J["SUSPICIOUS"]
+    H --> K["SMISHING"]
+    I --> L["Evidence, explanation and recommendation"]
+    J --> L
+    K --> L
 ```
+
+### Fusion configuration
+
+| Signal | Weight |
+|---|---:|
+| RoBERTa text score | 60% |
+| Social-engineering score | 20% |
+| URL risk score | 15% |
+| Obfuscation indicator | 5% |
+
+The fusion engine also includes a primary-model confidence safeguard and contextual escalation for strong social-engineering or URL evidence. These rules are transparent heuristics, not separately validated probability calibration.
+
+### Application modules
+
+- **Overview:** project summary and current analysis status.
+- **Message Analyzer:** single-message analysis with detector evidence and recommendations.
+- **Conversation Analyzer:** analyzes individual messages in a supplied conversation; it does not use a sequence-level conversation model.
+- **Threat Intelligence:** focused inspection of contextual and URL-related signals.
+- **Research Dashboard:** aggregate evaluation metrics, confusion matrix, and research plots.
+- **About:** project and methodological information.
 
 ## Evaluation snapshot
 
@@ -66,6 +87,28 @@ The held-out test set contains 661 legitimate and 3,794 smishing messages. It is
 | Contrastive-intent challenge | 30 messages, 15 matched pairs | 96.67% accuracy (29/30); 14/15 pairs classified consistently |
 
 Counterexample augmentation improved V1-to-V2 results on both challenge sets. A subsequent V3 augmentation iteration was evaluated and rejected after held-out performance degraded relative to V2.
+
+### Baseline comparison on the common held-out test set
+
+| Model | Accuracy | Precision | Recall | F1-score | Specificity | FP | FN |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **RoBERTa V2** | **99.4164%** | **99.8413%** | 99.4729% | **99.6567%** | 99.0923% | **6** | 20 |
+| DistilBERT | 99.3042% | 99.6569% | **99.5256%** | 99.5912% | 98.6384% | 13 | **18** |
+| TF-IDF + Linear SVM | 98.2716% | 99.4150% | 98.5503% | 98.9808% | 98.6384% | 22 | 55 |
+
+All three rows use the same 4,455-message test set. The available project evidence does not establish training-data parity for every baseline, so this is an indicative comparison on a common test set, not a fully controlled experiment.
+
+### Aggregate evaluation figures
+
+The following figures are committed aggregate outputs from the research workflow. They do not expose message-level examples or raw dataset records.
+
+![Model comparison metrics](results/figures/model_comparison_metrics.png)
+
+![RoBERTa V2 held-out ROC curve](results/figures/roberta_v2_final_test_roc_curve.png)
+
+![RoBERTa V2 held-out precision-recall curve](results/figures/roberta_v2_final_test_pr_curve.png)
+
+![RoBERTa V2 prediction probability distribution](results/figures/roberta_v2_probability_distribution.png)
 
 ### Dataset and split summary
 
